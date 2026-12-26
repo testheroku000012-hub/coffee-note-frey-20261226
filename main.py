@@ -1,33 +1,25 @@
 #!/usr/bin/env python3
-"""Wordless Standoff: one stubborn sock wins, the robot vacuum surrenders.
+"""Two Drops Left: a museum-label note for the shared coffee machine.
 
-Copies the bundled 1024x1024 picture to /output/entry.png.
+Writes one passive-aggressive line (at most 180 characters) to
+/output/entry.txt.
 """
 import pathlib
-import shutil
 
-HERE = pathlib.Path(__file__).resolve().parent
-SOURCE = HERE / "standoff.png"
-DEST = pathlib.Path("/output/entry.png")
-
-
-def check_picture(path: pathlib.Path) -> None:
-    data = path.read_bytes()
-    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise ValueError("standoff.png is not a PNG")
-    if len(data) > 1_048_576:
-        raise ValueError("standoff.png exceeds 1 MiB")
-    width = int.from_bytes(data[16:20], "big")
-    height = int.from_bytes(data[20:24], "big")
-    if (width, height) != (1024, 1024):
-        raise ValueError(f"expected 1024x1024, got {width}x{height}")
+NOTE = (
+    "NOW ON VIEW: 'Almost Coffee' — two drops, generously donated by "
+    "whoever drank the rest. Please don't brew; the exhibit must remain untouched."
+)
+DEST = pathlib.Path("/output/entry.txt")
 
 
 def main() -> None:
-    check_picture(SOURCE)
+    if not 1 <= len(NOTE) <= 180:
+        raise ValueError(f"note must be 1-180 characters, got {len(NOTE)}")
+    if "\n" in NOTE or not NOTE.strip():
+        raise ValueError("note must be one non-empty line")
     DEST.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCE, DEST)
-    check_picture(DEST)
+    DEST.write_text(NOTE, encoding="utf-8")
 
 
 if __name__ == "__main__":
